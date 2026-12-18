@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+
+# Full-size originals of the 200 picked pieces (about 0.8 GB). Copies, kept beside the site so it can be rebuilt.
+# Not committed: they are big, and photos and videos from a phone carry camera and location data.
+/source/
+
+# Private lookup from the site's anonymous file names back to the original file names.
+/curation/codes.csv

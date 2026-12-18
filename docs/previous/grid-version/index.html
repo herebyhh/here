@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Light Index</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home">
+    <header class="masthead">
+      <h1>Light Index</h1>
+      <p>Choose a colour and a mood</p>
+    </header>
+    <div id="grid"></div>
+  </main>
+
+  <section id="gallery" hidden tabindex="-1" aria-labelledby="gallery-title">
+    <header class="bar">
+      <button type="button" class="text-button" id="back">&larr; Grid</button>
+      <div class="bar-title">
+        <h2 id="gallery-title"></h2>
+        <p id="gallery-count"></p>
+      </div>
+      <nav id="map" aria-label="Jump to another colour or mood"></nav>
+    </header>
+    <div id="rows"></div>
+    <p class="hint">Arrow keys wander to neighbouring moods. Swipe sideways on a phone.</p>
+  </section>
+
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Single piece" tabindex="-1">
+    <div id="stage"></div>
+    <button type="button" class="close" aria-label="Close">&times;</button>
+  </div>
+
+  <script src="catalogue.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

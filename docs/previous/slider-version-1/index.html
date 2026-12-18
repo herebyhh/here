@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Light Index</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1>Light Index</h1>
+    <p id="count" role="status"></p>
+    <button type="button" id="reset">Show all</button>
+  </header>
+
+  <main id="wall"><div id="field"></div></main>
+
+  <div class="dock">
+    <section class="control" aria-label="Colour">
+      <div class="control-head"><span>Colour</span><output id="colour-out"></output></div>
+      <div class="range" id="colour"></div>
+    </section>
+    <section class="control" aria-label="Detail">
+      <div class="control-head"><span>Detail</span><output id="detail-out"></output></div>
+      <div class="range" id="detail"></div>
+    </section>
+  </div>
+
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Single piece" tabindex="-1">
+    <div id="stage"></div>
+    <button type="button" class="close" aria-label="Close">&times;</button>
+  </div>
+
+  <script src="catalogue.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hue &amp; Flourish layout studies</title>
+<style>
+/* Layout idea: a dark board like the doodles. Shortlist first, then every study in order, frames scaled to fit. */
+:root {
+  --page: #0c0c0c;
+  --raise: #161616;
+  --text: #f2f0ec;
+  --soft: #b9b6b0;
+  --line: rgb(242 240 236 / .18);
+  --header: #86d9ad;
+  --slider: #80a4f2;
+  --gallery: #e8756c;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.55 var(--body); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+.top { padding: 56px 0 28px; display: grid; gap: 22px; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+h1 { margin: 0; font: 400 clamp(36px, 6vw, 56px)/1.05 var(--display); text-wrap: balance; }
+.sub { margin: 8px 0 0; color: var(--soft); font-size: 16px; }
+.brief { margin: 0; max-width: 62ch; font-size: 17px; text-wrap: pretty; }
+#dl { font: inherit; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+#dl:hover { border-color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; padding: 0; list-style: none; color: var(--soft); font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 9px; }
+.legend i { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+
+nav.jump { position: sticky; top: 0; z-index: 5; background: rgb(12 12 12 / .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+nav.jump .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+nav.jump a { white-space: nowrap; text-decoration: none; color: var(--soft); padding: 6px 14px; border-radius: 999px; font-size: 14px; }
+nav.jump a:hover { color: var(--text); background: var(--raise); }
+
+section { padding: 56px 0 8px; scroll-margin-top: 54px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; }
+h2 { margin: 0; font: 400 clamp(26px, 3.4vw, 34px)/1.15 var(--display); text-wrap: balance; }
+.range { color: var(--soft); font-size: 14px; letter-spacing: .08em; }
+h3 { margin: 40px 0 16px; font: 600 13px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.lede { margin: 8px 0 28px; color: var(--soft); max-width: 66ch; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 8px; padding: 0; list-style: none; }
+.notes li { background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 14px; color: var(--soft); }
+.notes b { display: block; color: var(--text); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+
+.cards { display: grid; gap: 34px 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; }
+.cards.two { grid-template-columns: repeat(2, minmax(0, 300px)); gap: 28px 40px; }
+@media (max-width: 900px) {
+  .cards, .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cards:not(.phone) { grid-template-columns: minmax(0, 1fr); }
+  .cards.four, .cards.two { gap: 24px 16px; }
+}
+.shot { margin: 0; min-width: 0; }
+.fit { position: relative; width: 100%; overflow: hidden; }
+.desk .fit { aspect-ratio: 640 / 400; }
+.phone .fit { aspect-ratio: 260 / 540; }
+figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); text-wrap: pretty; }
+figcaption b { color: var(--text); margin-right: 4px; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--line); }
+.tag.pick { color: var(--page); background: var(--slider); border-color: var(--slider); }
+.tag.warn { color: var(--soft); }
+
+footer { margin-top: 72px; padding: 28px 0 56px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+
+/* the wireframe blocks: header green, sliders blue, gallery red */
+.f { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--k, 1)); width: 640px; height: 400px; border: 1.5px solid #f2f0ec; border-radius: 12px; background: #121212; overflow: hidden; color: #f2f0ec; font-family: system-ui, sans-serif; }
+.phone .f { width: 260px; height: 540px; border-radius: 28px; }
+.f div { position: absolute; box-sizing: border-box; }
+.f .h { background: #86d9ad; border-radius: 8px; }
+.f .t { background: #14432c; color: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: .1em; }
+.f .n { background: #2f7d57; border-radius: 3px; }
+.f .o { background: #14432c; border-radius: 50%; }
+.f .a { color: #0b2b1c; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: .14em; white-space: nowrap; }
+.f .s { background: #80a4f2; color: #07112b; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: .14em; }
+.f .d { background: #2e3d63; border-radius: 6px; }
+.f .v { writing-mode: vertical-rl; transform: rotate(180deg); }
+.f .pick { border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 1.5px #121212; }
+.f .g { display: grid; }
+.grid-open .f .g { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.grid-fixed .f .g { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid-phone .f .g { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.grid-fixed-phone .f .g { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.f .g div { position: static; background: #e8756c; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div class="top-row">
+    <div>
+      <h1>Hue &amp; Flourish</h1>
+      <p class="sub">Layout studies, working title</p>
+    </div>
+    <button type="button" id="dl" hidden>Download this page</button>
+  </div>
+  <p class="brief">A photo and video wall sorted by colour on one axis and by how much is going on in the picture on the other. The gallery is a fixed grid with nothing on top of it, so nobody has to scroll.</p>
+  <ul class="legend" aria-label="Colour key">
+    <li><i style="background: var(--header)"></i>Header: title, pages, social links</li>
+    <li><i style="background: var(--slider)"></i>Sliders: hue and flourish</li>
+    <li><i style="background: var(--gallery)"></i>Gallery: six frames</li>
+  </ul>
+</header>
+
+<nav class="jump" aria-label="Sections"><div class="wrap">
+<a href="#shortlist">Shortlist</a>
+<a href="#doodles">A–D Your four doodles</a>
+<a href="#headers">E–H Header ideas</a>
+<a href="#sliders">I–L Slider placements</a>
+<a href="#bolder">M–P Bolder directions</a>
+<a href="#phone">Q–T Phone</a>
+</div></nav>
+
+<main class="wrap">
+<section id="shortlist" aria-labelledby="h-shortlist">
+  <div class="sec-head"><h2 id="h-shortlist">Shortlist: a fixed grid</h2><span class="range">M, J, Q</span></div>
+  <p class="lede">Each study shows an opening state and a narrowed state. The six frames stay where they are; only the pictures inside them change.</p>
+  <ul class="notes">
+    <li><b>Desktop: M or J</b>M puts one square pad in the side panel. J puts flourish up the side and hue along the bottom, like a chart.</li>
+    <li><b>Phone: Q</b>Both sliders sit at the bottom, where the thumb is, with a shuffle button beside flourish.</li>
+    <li><b>Enough pictures</b>Every colour and level needs at least six pieces to fill the frames, about 240 in all. Some have three today.</li>
+    <li><b>One direction to settle</b>Flourish runs downward in M and upward in J. We need to pick one.</li>
+  </ul>
+  <h3>Desktop</h3>
+  <div class="cards desk grid-fixed"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:200px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:176px;height:36px">TITLE</div>
+          <div class="a" style="left:34px;top:70px;width:154px;height:14px">HUE &#8594;</div>
+          <div class="a" style="left:12px;top:90px;width:16px;height:128px"><span style="writing-mode:vertical-rl">STILL &#8594; LAVISH</span></div>
+          <div style="left:34px;top:90px;width:154px;height:128px;border-radius:6px;background-color:#80a4f2;background-image:linear-gradient(90deg,#121212 2px,transparent 2px),linear-gradient(#121212 2px,transparent 2px);background-size:15.4px 100%,100% 32px"></div>
+          <div class="pick" style="left:32px;top:88px;width:158px;height:132px"></div>
+          <div class="s" style="left:34px;top:234px;width:154px;height:30px">SHUFFLE</div>
+          <div class="n" style="left:12px;top:312px;width:44px;height:8px"></div>
+          <div class="n" style="left:64px;top:312px;width:44px;height:8px"></div>
+          <div class="o" style="left:12px;top:338px;width:16px;height:16px"></div>
+          <div class="o" style="left:34px;top:338px;width:16px;height:16px"></div>
+          <div class="o" style="left:56px;top:338px;width:16px;height:16px"></div>
+        </div>
+        <div class="g" style="left:226px;top:14px;width:397px;height:369px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>M1</b> <span>Opening view: whole pad lit, frames show a mix</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:200px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:176px;height:36px">TITLE</div>
+          <div class="a" style="left:34px;top:70px;width:154px;height:14px">HUE &#8594;</div>
+          <div class="a" style="left:12px;top:90px;width:16px;height:128px"><span style="writing-mode:vertical-rl">STILL &#8594; LAVISH</span></div>
+          <div style="left:32px;top:88px;width:158px;height:132px;border-radius:6px;background:#121212"></div>
+          <div style="left:34px;top:90px;width:14px;height:128px;background:#dcd8d1"></div>
+          <div style="left:49.4px;top:90px;width:14px;height:128px;background:#d9a7b4"></div>
+          <div style="left:64.8px;top:90px;width:14px;height:128px;background:#b9533f"></div>
+          <div style="left:80.2px;top:90px;width:14px;height:128px;background:#c9762c"></div>
+          <div style="left:95.6px;top:90px;width:14px;height:128px;background:#cfa84a"></div>
+          <div style="left:111px;top:90px;width:14px;height:128px;background:#8f9b76"></div>
+          <div style="left:126.4px;top:90px;width:14px;height:128px;background:#2f8f8b"></div>
+          <div style="left:141.8px;top:90px;width:14px;height:128px;background:#5f93d8"></div>
+          <div style="left:157.2px;top:90px;width:14px;height:128px;background:#2c3a6b"></div>
+          <div style="left:172.6px;top:90px;width:14px;height:128px;background:#3a3634"></div>
+          <div style="left:34px;top:121px;width:154px;height:2px;background:#121212"></div>
+          <div style="left:34px;top:153px;width:154px;height:2px;background:#121212"></div>
+          <div style="left:34px;top:185px;width:154px;height:2px;background:#121212"></div>
+          <div class="pick" style="left:123px;top:119px;width:21px;height:38px"></div>
+          <div class="s" style="left:34px;top:234px;width:154px;height:30px">SHUFFLE</div>
+          <div class="n" style="left:12px;top:312px;width:44px;height:8px"></div>
+          <div class="n" style="left:64px;top:312px;width:44px;height:8px"></div>
+          <div class="o" style="left:12px;top:338px;width:16px;height:16px"></div>
+          <div class="o" style="left:34px;top:338px;width:16px;height:16px"></div>
+          <div class="o" style="left:56px;top:338px;width:16px;height:16px"></div>
+        </div>
+        <div class="g" style="left:226px;top:14px;width:397px;height:369px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>M2</b> <span>One spot picked, with real colours in the pad&#x27;s columns</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:488px;top:11px;width:44px;height:8px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="s" style="left:14px;top:56px;width:30px;height:285px"><span class="v">STILL &#8594; LAVISH</span></div>
+        <div class="g" style="left:56px;top:56px;width:567px;height:285px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:353px;width:30px;height:30px;border-radius:50%">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#07112b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shuffle"><path d="M16 4h4v4"></path><path d="M4 20 20 4"></path><path d="M16 20h4v-4"></path><path d="m15 15 5 5"></path><path d="m4 4 5 5"></path></svg>
+        </div>
+        <div class="s" style="left:56px;top:353px;width:567px;height:30px">HUE</div>
+</div></div><figcaption><b>J1</b> <span>Opening view: both axes fully lit, shuffle in the corner</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:488px;top:11px;width:44px;height:8px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="d" style="left:14px;top:56px;width:30px;height:285px"></div>
+        <div class="s" style="left:14px;top:127px;width:30px;height:71px"></div>
+        <div class="pick" style="left:12px;top:125px;width:34px;height:75px"></div>
+        <div class="g" style="left:56px;top:56px;width:567px;height:285px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:353px;width:30px;height:30px;border-radius:50%">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#07112b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shuffle"><path d="M16 4h4v4"></path><path d="M4 20 20 4"></path><path d="M16 20h4v-4"></path><path d="m15 15 5 5"></path><path d="m4 4 5 5"></path></svg>
+        </div>
+        <div class="d" style="left:56px;top:353px;width:567px;height:30px"></div>
+        <div class="s" style="left:396px;top:353px;width:113px;height:30px">HUE</div>
+        <div class="pick" style="left:394px;top:351px;width:117px;height:34px"></div>
+</div></div><figcaption><b>J2</b> <span>Narrowed: lit sections show the choice, same six frames</span></figcaption></figure></div>
+  <h3>Phone</h3>
+  <div class="cards phone grid-fixed-phone two"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:48px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:9px;width:110px;height:30px">TITLE</div>
+          <div class="n" style="left:196px;top:12px;width:24px;height:24px"></div>
+        </div>
+        <div class="g" style="left:10px;top:70px;width:237px;height:360px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:10px;top:440px;width:237px;height:38px">HUE</div>
+        <div class="s" style="left:10px;top:486px;width:189px;height:38px;border-radius:6px 6px 6px 20px">FLOURISH</div>
+        <div class="s" style="left:205px;top:486px;width:42px;height:38px;border-radius:6px 6px 20px 6px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07112b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shuffle"><path d="M16 4h4v4"></path><path d="M4 20 20 4"></path><path d="M16 20h4v-4"></path><path d="m15 15 5 5"></path><path d="m4 4 5 5"></path></svg>
+        </div>
+</div></div><figcaption><b>Q1</b> <span>Opening view: a mix in six frames</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:48px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:9px;width:110px;height:30px">TITLE</div>
+          <div class="n" style="left:196px;top:12px;width:24px;height:24px"></div>
+        </div>
+        <div class="g" style="left:10px;top:70px;width:237px;height:360px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="d" style="left:10px;top:440px;width:237px;height:38px"></div>
+        <div class="s" style="left:128px;top:440px;width:72px;height:38px">HUE</div>
+        <div class="pick" style="left:126px;top:438px;width:76px;height:42px"></div>
+        <div class="d" style="left:10px;top:486px;width:189px;height:38px;border-radius:6px 6px 6px 20px"></div>
+        <div class="s" style="left:10px;top:486px;width:95px;height:38px;border-radius:6px 6px 6px 20px;letter-spacing:.06em">FLOURISH</div>
+        <div class="pick" style="left:8px;top:484px;width:99px;height:42px;border-radius:8px 8px 8px 22px"></div>
+        <div class="s" style="left:205px;top:486px;width:42px;height:38px;border-radius:6px 6px 20px 6px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07112b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shuffle"><path d="M16 4h4v4"></path><path d="M4 20 20 4"></path><path d="M16 20h4v-4"></path><path d="m15 15 5 5"></path><path d="m4 4 5 5"></path></svg>
+        </div>
+</div></div><figcaption><b>Q2</b> <span>Narrowed: same frames, new pictures</span></figcaption></figure></div>
+</section>
+<section id="doodles" aria-labelledby="h-doodles">
+  <div class="sec-head"><h2 id="h-doodles">Your four doodles</h2><span class="range">A–D</span></div>
+  <p class="lede">Your four sketches redrawn as blocks: header at the side or across the top, sliders as axes or under the gallery.</p>
+  <div class="cards desk grid-open"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:150px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:126px;height:36px">TITLE</div>
+          <div class="n" style="left:12px;top:76px;width:92px;height:12px"></div>
+          <div class="n" style="left:12px;top:100px;width:70px;height:12px"></div>
+          <div class="n" style="left:12px;top:124px;width:84px;height:12px"></div>
+          <div class="o" style="left:12px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:42px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:72px;top:333px;width:22px;height:22px"></div>
+        </div>
+        <div class="s" style="left:176px;top:60px;width:26px;height:323px"><span class="v">FLOURISH</span></div>
+        <div class="s" style="left:214px;top:14px;width:409px;height:34px">HUE</div>
+        <div class="g" style="left:214px;top:60px;width:409px;height:323px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>A</b> <span>Side header, sliders as axes</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:150px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:126px;height:36px">TITLE</div>
+          <div class="n" style="left:12px;top:76px;width:92px;height:12px"></div>
+          <div class="n" style="left:12px;top:100px;width:70px;height:12px"></div>
+          <div class="n" style="left:12px;top:124px;width:84px;height:12px"></div>
+          <div class="o" style="left:12px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:42px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:72px;top:333px;width:22px;height:22px"></div>
+        </div>
+        <div class="g" style="left:176px;top:14px;width:447px;height:285px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:176px;top:311px;width:447px;height:30px">HUE</div>
+        <div class="s" style="left:176px;top:353px;width:447px;height:30px">FLOURISH</div>
+</div></div><figcaption><b>B</b> <span>Side header, sliders under the gallery</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:58px">
+          <div class="t" style="left:11px;top:11px;width:150px;height:36px">TITLE</div>
+          <div class="n" style="left:300px;top:23px;width:56px;height:12px"></div>
+          <div class="n" style="left:370px;top:23px;width:56px;height:12px"></div>
+          <div class="n" style="left:440px;top:23px;width:56px;height:12px"></div>
+          <div class="o" style="left:526px;top:19px;width:20px;height:20px"></div>
+          <div class="o" style="left:552px;top:19px;width:20px;height:20px"></div>
+          <div class="o" style="left:578px;top:19px;width:20px;height:20px"></div>
+        </div>
+        <div class="g" style="left:14px;top:84px;width:609px;height:215px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:311px;width:609px;height:30px">HUE</div>
+        <div class="s" style="left:14px;top:353px;width:609px;height:30px">FLOURISH</div>
+</div></div><figcaption><b>C</b> <span>Top header, sliders under the gallery</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:58px">
+          <div class="t" style="left:11px;top:11px;width:150px;height:36px">TITLE</div>
+          <div class="n" style="left:300px;top:23px;width:56px;height:12px"></div>
+          <div class="n" style="left:370px;top:23px;width:56px;height:12px"></div>
+          <div class="n" style="left:440px;top:23px;width:56px;height:12px"></div>
+          <div class="o" style="left:526px;top:19px;width:20px;height:20px"></div>
+          <div class="o" style="left:552px;top:19px;width:20px;height:20px"></div>
+          <div class="o" style="left:578px;top:19px;width:20px;height:20px"></div>
+        </div>
+        <div class="s" style="left:14px;top:128px;width:26px;height:255px"><span class="v">FLOURISH</span></div>
+        <div class="s" style="left:52px;top:84px;width:571px;height:32px">HUE</div>
+        <div class="g" style="left:52px;top:128px;width:571px;height:255px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>D</b> <span>Top header, sliders as axes</span></figcaption></figure></div>
+</section>
+<section id="headers" aria-labelledby="h-headers">
+  <div class="sec-head"><h2 id="h-headers">Header ideas</h2><span class="range">E–H</span></div>
+  <p class="lede">Four ways to shape the header (title, pages, social links) while the sliders stay in familiar places.</p>
+  <div class="cards desk grid-open"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:380px;top:10px;width:44px;height:10px"></div>
+          <div class="n" style="left:434px;top:10px;width:44px;height:10px"></div>
+          <div class="n" style="left:488px;top:10px;width:44px;height:10px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="g" style="left:14px;top:56px;width:609px;height:243px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:311px;width:609px;height:30px">HUE</div>
+        <div class="s" style="left:14px;top:353px;width:609px;height:30px">FLOURISH</div>
+</div></div><figcaption><b>E</b> <span>Slim bar: most room for pictures</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:96px">
+          <div class="t" style="left:184px;top:14px;width:241px;height:40px">TITLE</div>
+          <div class="n" style="left:184px;top:70px;width:52px;height:10px"></div>
+          <div class="n" style="left:247px;top:70px;width:52px;height:10px"></div>
+          <div class="n" style="left:310px;top:70px;width:52px;height:10px"></div>
+          <div class="n" style="left:373px;top:70px;width:52px;height:10px"></div>
+          <div class="o" style="left:538px;top:12px;width:16px;height:16px"></div>
+          <div class="o" style="left:560px;top:12px;width:16px;height:16px"></div>
+          <div class="o" style="left:582px;top:12px;width:16px;height:16px"></div>
+        </div>
+        <div class="g" style="left:14px;top:122px;width:609px;height:177px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:311px;width:609px;height:30px">HUE</div>
+        <div class="s" style="left:14px;top:353px;width:609px;height:30px">FLOURISH</div>
+</div></div><figcaption><b>F</b> <span>Centred masthead, like a magazine</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:52px;height:369px">
+          <div class="t" style="left:8px;top:10px;width:36px;height:150px"><span class="v">TITLE</span></div>
+          <div class="n" style="left:16px;top:184px;width:20px;height:20px"></div>
+          <div class="n" style="left:16px;top:214px;width:20px;height:20px"></div>
+          <div class="n" style="left:16px;top:244px;width:20px;height:20px"></div>
+          <div class="o" style="left:18px;top:296px;width:16px;height:16px"></div>
+          <div class="o" style="left:18px;top:320px;width:16px;height:16px"></div>
+          <div class="o" style="left:18px;top:344px;width:16px;height:16px"></div>
+        </div>
+        <div class="s" style="left:78px;top:60px;width:26px;height:323px"><span class="v">FLOURISH</span></div>
+        <div class="s" style="left:116px;top:14px;width:507px;height:34px">HUE</div>
+        <div class="g" style="left:116px;top:60px;width:507px;height:323px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>G</b> <span>Narrow rail with a spine title</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:42px">
+          <div class="t" style="left:214px;top:7px;width:181px;height:28px">TITLE</div>
+        </div>
+        <div class="s" style="left:14px;top:68px;width:420px;height:30px">HUE</div>
+        <div class="s" style="left:446px;top:68px;width:177px;height:30px">FLOURISH</div>
+        <div class="g" style="left:14px;top:110px;width:609px;height:231px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="h" style="left:14px;top:353px;width:609px;height:30px">
+          <div class="n" style="left:12px;top:10px;width:52px;height:10px"></div>
+          <div class="n" style="left:76px;top:10px;width:52px;height:10px"></div>
+          <div class="n" style="left:140px;top:10px;width:52px;height:10px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+</div></div><figcaption><b>H</b> <span>Title on top, links and social in a footer</span></figcaption></figure></div>
+</section>
+<section id="sliders" aria-labelledby="h-sliders">
+  <div class="sec-head"><h2 id="h-sliders">Slider placements</h2><span class="range">I–L</span></div>
+  <p class="lede">Four places for the two sliders, each with a slim header.</p>
+  <div class="cards desk grid-open"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:434px;top:10px;width:44px;height:10px"></div>
+          <div class="n" style="left:488px;top:10px;width:44px;height:10px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="g" style="left:14px;top:56px;width:609px;height:285px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:14px;top:353px;width:420px;height:30px">HUE</div>
+        <div class="s" style="left:446px;top:353px;width:177px;height:30px">FLOURISH</div>
+</div></div><figcaption><b>I</b> <span>One dock row: wide hue, short flourish</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:434px;top:10px;width:44px;height:10px"></div>
+          <div class="n" style="left:488px;top:10px;width:44px;height:10px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="s" style="left:14px;top:56px;width:26px;height:285px"><span class="v">FLOURISH</span></div>
+        <div class="g" style="left:52px;top:56px;width:571px;height:285px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:52px;top:353px;width:571px;height:30px">HUE</div>
+</div></div><figcaption><b>J</b> <span>Graph axes: flourish up the side, hue along the bottom</span> <span class="tag pick">Shortlisted</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:84px">
+          <div class="t" style="left:12px;top:12px;width:160px;height:36px">TITLE</div>
+          <div class="n" style="left:12px;top:60px;width:44px;height:10px"></div>
+          <div class="n" style="left:64px;top:60px;width:44px;height:10px"></div>
+          <div class="o" style="left:126px;top:58px;width:14px;height:14px"></div>
+          <div class="o" style="left:144px;top:58px;width:14px;height:14px"></div>
+          <div class="o" style="left:162px;top:58px;width:14px;height:14px"></div>
+          <div class="s" style="left:204px;top:12px;width:393px;height:26px">HUE</div>
+          <div class="s" style="left:204px;top:46px;width:393px;height:26px">FLOURISH</div>
+        </div>
+        <div class="g" style="left:14px;top:110px;width:609px;height:273px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>K</b> <span>Sliders live inside the header</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:609px;height:30px">
+          <div class="t" style="left:6px;top:5px;width:104px;height:20px">TITLE</div>
+          <div class="n" style="left:434px;top:10px;width:44px;height:10px"></div>
+          <div class="n" style="left:488px;top:10px;width:44px;height:10px"></div>
+          <div class="o" style="left:552px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:570px;top:8px;width:14px;height:14px"></div>
+          <div class="o" style="left:588px;top:8px;width:14px;height:14px"></div>
+        </div>
+        <div class="g" style="left:14px;top:56px;width:609px;height:327px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div style="left:128px;top:292px;width:381px;height:76px;background:#121212;border:1.5px solid #f2f0ec;border-radius:16px">
+          <div class="s" style="left:12px;top:11px;width:354px;height:22px">HUE</div>
+          <div class="s" style="left:12px;top:40px;width:354px;height:22px">FLOURISH</div>
+        </div>
+</div></div><figcaption><b>L</b> <span>Floating dock over the pictures</span> <span class="tag warn">Covers the grid, so dropped</span></figcaption></figure></div>
+</section>
+<section id="bolder" aria-labelledby="h-bolder">
+  <div class="sec-head"><h2 id="h-bolder">Bolder directions</h2><span class="range">M–P</span></div>
+  <p class="lede">Four bigger departures: one two-axis pad, a full-bleed gallery, two standing sliders, a corner title.</p>
+  <div class="cards desk grid-open"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:200px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:176px;height:36px">TITLE</div>
+          <div style="left:12px;top:66px;width:176px;height:130px;border-radius:6px;background-color:#80a4f2;background-image:linear-gradient(90deg,#121212 2px,transparent 2px),linear-gradient(#121212 2px,transparent 2px);background-size:17.6px 100%,100% 32.5px"></div>
+          <div style="left:46px;top:65px;width:72px;height:67px;border:3px solid #ffffff;border-radius:6px;box-shadow:0 0 0 1.5px #121212"></div>
+          <div class="n" style="left:12px;top:222px;width:92px;height:12px"></div>
+          <div class="n" style="left:12px;top:246px;width:70px;height:12px"></div>
+          <div class="n" style="left:12px;top:270px;width:84px;height:12px"></div>
+          <div class="o" style="left:12px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:42px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:72px;top:333px;width:22px;height:22px"></div>
+        </div>
+        <div class="g" style="left:226px;top:14px;width:397px;height:369px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>M</b> <span>One square pad replaces both sliders (hue across, flourish down)</span> <span class="tag pick">Shortlisted</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="g" style="left:0;top:0;width:637px;height:397px;gap:3px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="h" style="left:14px;top:14px;width:230px;height:40px;border:3px solid #121212;border-radius:20px">
+          <div class="t" style="left:6px;top:5px;width:106px;height:24px;border-radius:12px">TITLE</div>
+          <div class="n" style="left:124px;top:12px;width:40px;height:10px"></div>
+          <div class="n" style="left:172px;top:12px;width:40px;height:10px"></div>
+        </div>
+        <div class="h" style="left:520px;top:14px;width:103px;height:40px;border:3px solid #121212;border-radius:20px">
+          <div class="o" style="left:17px;top:10px;width:14px;height:14px"></div>
+          <div class="o" style="left:41px;top:10px;width:14px;height:14px"></div>
+          <div class="o" style="left:65px;top:10px;width:14px;height:14px"></div>
+        </div>
+        <div class="s" style="left:14px;top:76px;width:32px;height:250px;border:3px solid #121212;border-radius:16px"><span class="v">FLOURISH</span></div>
+        <div class="s" style="left:68px;top:348px;width:500px;height:35px;border:3px solid #121212;border-radius:18px">HUE</div>
+</div></div><figcaption><b>N</b> <span>Full-bleed gallery, everything floats on top</span> <span class="tag warn">Covers the grid, so dropped</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="s" style="left:14px;top:14px;width:28px;height:369px"><span class="v">HUE</span></div>
+        <div class="s" style="left:50px;top:14px;width:28px;height:369px"><span class="v">FLOURISH</span></div>
+        <div class="g" style="left:90px;top:14px;width:371px;height:369px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="h" style="left:473px;top:14px;width:150px;height:369px">
+          <div class="t" style="left:12px;top:14px;width:126px;height:36px">TITLE</div>
+          <div class="n" style="left:46px;top:76px;width:92px;height:12px"></div>
+          <div class="n" style="left:68px;top:100px;width:70px;height:12px"></div>
+          <div class="n" style="left:54px;top:124px;width:84px;height:12px"></div>
+          <div class="o" style="left:56px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:86px;top:333px;width:22px;height:22px"></div>
+          <div class="o" style="left:116px;top:333px;width:22px;height:22px"></div>
+        </div>
+</div></div><figcaption><b>O</b> <span>Two standing sliders on the left, header on the right</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:14px;top:14px;width:150px;height:92px">
+          <div class="t" style="left:12px;top:14px;width:126px;height:64px">TITLE</div>
+        </div>
+        <div class="s" style="left:176px;top:14px;width:447px;height:34px">HUE</div>
+        <div class="h" style="left:176px;top:60px;width:447px;height:46px">
+          <div class="n" style="left:12px;top:17px;width:56px;height:12px"></div>
+          <div class="n" style="left:82px;top:17px;width:56px;height:12px"></div>
+          <div class="n" style="left:152px;top:17px;width:56px;height:12px"></div>
+          <div class="o" style="left:366px;top:13px;width:20px;height:20px"></div>
+          <div class="o" style="left:392px;top:13px;width:20px;height:20px"></div>
+          <div class="o" style="left:418px;top:13px;width:20px;height:20px"></div>
+        </div>
+        <div class="s" style="left:14px;top:118px;width:26px;height:265px"><span class="v">FLOURISH</span></div>
+        <div class="g" style="left:52px;top:118px;width:571px;height:265px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>P</b> <span>Spreadsheet corner: title where the two axes meet</span></figcaption></figure></div>
+</section>
+<section id="phone" aria-labelledby="h-phone">
+  <div class="sec-head"><h2 id="h-phone">Phone</h2><span class="range">Q–T</span></div>
+  <p class="lede">Four phone arrangements. Q is the shortlisted one.</p>
+  <div class="cards phone grid-phone four"><figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:52px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:10px;width:110px;height:32px">TITLE</div>
+          <div class="n" style="left:196px;top:14px;width:24px;height:24px"></div>
+        </div>
+        <div class="g" style="left:10px;top:74px;width:237px;height:352px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="s" style="left:10px;top:436px;width:237px;height:40px">HUE</div>
+        <div class="s" style="left:10px;top:484px;width:237px;height:40px;border-radius:6px 6px 20px 20px">FLOURISH</div>
+</div></div><figcaption><b>Q</b> <span>Both sliders at the bottom, by the thumb</span> <span class="tag pick">Shortlisted</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:48px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:9px;width:110px;height:30px">TITLE</div>
+          <div class="n" style="left:196px;top:12px;width:24px;height:24px"></div>
+        </div>
+        <div class="s" style="left:48px;top:70px;width:199px;height:34px">HUE</div>
+        <div class="s" style="left:10px;top:114px;width:28px;height:412px;border-radius:6px 6px 6px 20px"><span class="v">FLOURISH</span></div>
+        <div class="g" style="left:48px;top:114px;width:199px;height:412px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div></div><figcaption><b>R</b> <span>Sliders as axes</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:40px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:7px;width:100px;height:26px">TITLE</div>
+          <div class="n" style="left:198px;top:10px;width:20px;height:20px"></div>
+        </div>
+        <div class="g" style="left:10px;top:62px;width:237px;height:465px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div style="left:0;top:468px;width:257px;height:70px;background:#121212;border-top:1.5px solid #f2f0ec;border-radius:20px 20px 0 0">
+          <div style="left:104px;top:8px;width:48px;height:5px;border-radius:3px;background:#f2f0ec"></div>
+          <div class="s" style="left:14px;top:24px;width:144px;height:28px">HUE</div>
+          <div class="s" style="left:166px;top:24px;width:76px;height:28px;letter-spacing:0">FLOURISH</div>
+        </div>
+</div></div><figcaption><b>S</b> <span>Sliders tucked in a pull-up drawer</span> <span class="tag warn">Covers the grid, so dropped</span></figcaption></figure>
+<figure class="shot"><div class="fit" aria-hidden="true"><div class="f">
+        <div class="h" style="left:10px;top:12px;width:237px;height:42px;border-radius:20px 20px 8px 8px">
+          <div class="t" style="left:14px;top:8px;width:100px;height:26px">TITLE</div>
+          <div class="o" style="left:176px;top:14px;width:14px;height:14px"></div>
+          <div class="o" style="left:196px;top:14px;width:14px;height:14px"></div>
+          <div class="o" style="left:216px;top:14px;width:14px;height:14px"></div>
+        </div>
+        <div class="s" style="left:10px;top:64px;width:237px;height:34px">HUE</div>
+        <div class="s" style="left:10px;top:106px;width:237px;height:34px">FLOURISH</div>
+        <div class="g" style="left:10px;top:150px;width:237px;height:320px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="h" style="left:10px;top:480px;width:237px;height:46px;border-radius:8px 8px 20px 20px">
+          <div class="n" style="left:20px;top:17px;width:38px;height:12px"></div>
+          <div class="n" style="left:74px;top:17px;width:38px;height:12px"></div>
+          <div class="n" style="left:128px;top:17px;width:38px;height:12px"></div>
+          <div class="n" style="left:182px;top:17px;width:38px;height:12px"></div>
+        </div>
+</div></div><figcaption><b>T</b> <span>Sliders on top, page links in a bottom bar</span></figcaption></figure></div>
+</section>
+</main>
+
+<footer><div class="wrap">Blocks only, no real pictures. These studies came before the working prototype and are for comparing layouts.</div></footer>
+
+<script data-page>
+(function () {
+  function fit() {
+    document.querySelectorAll('.fit').forEach(function (box) {
+      var f = box.firstElementChild;
+      f.style.setProperty('--k', box.clientWidth / f.offsetWidth);
+    });
+  }
+  fit();
+  window.addEventListener('load', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+  else window.addEventListener('resize', fit);
+
+  // Only the published page can offer a download; a saved copy has no such button.
+  var button = document.getElementById('dl');
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('downloads').then(function (downloads) {
+      if (!downloads) return;
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        var copy = document.documentElement.cloneNode(true);
+        copy.querySelectorAll('script:not([data-page])').forEach(function (s) { s.remove(); });
+        copy.querySelector('#dl').hidden = true;
+        downloads.save({ filename: 'hue-and-flourish-layout-studies.html', data: '<!DOCTYPE html>\n' + copy.outerHTML }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@
   "use strict";
   const { swatches, levels, items } = window.CATALOGUE;
   const $ = (selector) => document.querySelector(selector);
-  const wall = $("#wall"), field = $("#field"), reset = $("#reset"), viewer = $("#viewer"), stage = $("#stage");
-  const behind = [$(".panel"), wall, $("#colour-control"), $("#detail-control")];
+  const wall = $("#wall"), field = $("#field"), viewer = $("#viewer"), stage = $("#stage");
+  const behind = [$(".topbar"), $("#home")];
   const menu = $("#menu");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -28,85 +28,48 @@
   }));
   queues.sort((a, b) => a.order - b.order);
 
-  const full = { colour: [0, swatches.length - 1], detail: [0, levels.length - 1] };
-  const chosen = { colour: [...full.colour], detail: [...full.detail] };
-  const within = (i, [low, high]) => i >= low && i <= high;
-
-  // Deal from every selected combination in turn until the wall is full. A narrower selection has fewer
-  // combinations to share the same places, so it keeps what was showing and brings out more.
-  function pick(places) {
-    const open = queues.filter((q) => within(q.c, chosen.colour) && within(q.d, chosen.detail));
+  // Any mix of colours and exactly one level. There are at least ten pictures, and more as colours are added.
+  const SHOW = 10, MOST = 60;
+  const chosen = { colour: new Set(), detail: 0 };
+  function pick(width, height) {
+    const open = queues.filter((q) => chosen.colour.has(q.c) && q.d === chosen.detail);
     const total = open.reduce((sum, q) => sum + q.list.length, 0);
+    const shape = grid(chosen.colour.size, total, width, height);
     const list = [];
-    for (let round = 0; list.length < Math.min(places, total); round++) {
+    for (let round = 0; list.length < shape.cols * shape.rows; round++) {
       for (const q of open) {
-        if (list.length < places && q.list[round]) list.push({ item: q.list[round], c: q.c, d: q.d, round });
+        if (list.length < shape.cols * shape.rows && q.list[round]) list.push({ item: q.list[round], c: q.c, d: q.d, round });
       }
     }
-    list.sort((a, b) => a.c - b.c || a.d - b.d || a.round - b.round);
-    return { list, total };
+    list.sort((a, b) => a.c - b.c || a.round - b.round);   // hue order, as in the dots
+    return { list, total, shape };
   }
 
-  // ---------- layout: justified rows, sized so the selection fills the window and never scrolls ----------
-  function breakRows(ratios, width, gap, target) {
-    const cost = [0], from = [0];
-    for (let end = 1; end <= ratios.length; end++) {
-      cost[end] = Infinity;
-      let sum = 0;
-      for (let start = end - 1; start >= 0; start--) {
-        sum += ratios[start];
-        const height = (width - gap * (end - start - 1)) / sum;
-        if (height < target * 0.5 && end - start > 1) break;
-        const total = cost[start] + (height / target - 1) ** 2;
-        if (total < cost[end]) { cost[end] = total; from[end] = start; }
+  // ---------- how many, and where: a full grid that fits the space exactly, so nothing scrolls ----------
+  // About a dozen pictures per colour, as far as there is room for tiles big enough to see.
+  function grid(colours, total, width, height) {
+    const side = width < 600 ? 80 : height < 360 ? 95 : 130;   // smaller on phones, either way up
+    const least = Math.min(SHOW, total);
+    const most = Math.max(least, Math.min(total, MOST, Math.floor(width * height / (side * side))));
+    const want = clamp(12 * colours, least, most);
+    let best;
+    for (let cols = 1; cols <= most; cols++) {
+      for (let rows = Math.max(1, Math.ceil(least / cols)); cols * rows <= most; rows++) {
+        const shape = Math.abs(Math.log((width / cols) / (height / rows) / .9));   // a little taller than wide
+        const score = shape + 1.5 * Math.abs(Math.log(cols * rows / want));
+        if (!best || score < best.score) best = { cols, rows, score };
       }
     }
-    const rows = [];
-    for (let end = ratios.length; end > 0; end = from[end]) {
-      const ratio = ratios.slice(from[end], end).reduce((a, b) => a + b, 0);
-      rows.unshift({ start: from[end], end, height: (width - gap * (end - from[end] - 1)) / ratio });
-    }
-    return rows;
+    return best;
   }
-
-  function fit(list, width, height, gap, narrow) {
-    const ratios = list.map(({ item }) => item.w / item.h);
-    const smallest = narrow ? 92 : clamp(height / 5, 72, 108);
-    const largest = Math.max(smallest, Math.min(height, 720));
-    const used = (rows) => rows.reduce((sum, row) => sum + Math.min(row.height, largest), 0) + gap * (rows.length - 1);
-    // Full-width rows only come in certain total heights, so pick the arrangement that covers most of the
-    // window. A near miss is closed by growing or shrinking row heights a little (pictures are cropped to
-    // suit); rows that are much too tall are instead scaled down whole and centred.
-    let best = null;
-    for (let target = largest; target > smallest - 3; target -= 3) {
-      const rows = breakRows(ratios, width, gap, Math.max(target, smallest));
-      const gaps = gap * (rows.length - 1), factor = (height - gaps) / (used(rows) - gaps);
-      const tall = factor < 0.86;
-      if (tall && Math.min(...rows.map((row) => Math.min(row.height, largest))) * factor < smallest) continue;
-      const cover = factor > 1.15 ? 1.15 / factor : tall ? factor : 1;
-      const miss = Math.abs(Math.log(factor));
-      if (!best || cover > best.cover || (cover === best.cover && miss < best.miss)) {
-        best = { rows, cover, miss, scale: tall ? factor : 1, stretch: tall ? 1 : Math.min(factor, 1.15) };
-      }
-    }
-    // no arrangement fits: render() sees the overflow and tries again with fewer pieces
-    const { rows, scale, stretch } = best || { rows: breakRows(ratios, width, gap, smallest), scale: 1, stretch: 1 };
-    const gaps = gap * (rows.length - 1);
-    let y = Math.max(0, Math.floor((height - ((used(rows) - gaps) * scale * stretch + gaps)) / 2));
-    const boxes = [];
-    for (const row of rows) {
-      const natural = Math.min(row.height, largest) * scale;
-      const tall = Math.floor(natural * stretch);
-      const rowWidth = ratios.slice(row.start, row.end).reduce((sum, r) => sum + r * natural, 0) + gap * (row.end - row.start - 1);
-      let x = Math.max(0, (width - rowWidth) / 2);
-      for (let i = row.start; i < row.end; i++) {
-        const next = x + ratios[i] * natural;
-        boxes.push({ x: Math.round(x), y, w: Math.round(next) - Math.round(x), h: tall });
-        x = next + gap;
-      }
-      y += tall + gap;
-    }
-    return { boxes, bottom: Math.max(0, y - gap) };
+  // filled one column at a time, so a list in hue order reads as hues from left to right
+  function cells({ cols, rows }, width, height, gap) {
+    const edge = (i, n, size) => Math.round(i * (size + gap) / n);
+    return Array.from({ length: cols * rows }, (_, i) => {
+      const c = Math.floor(i / rows), r = i % rows;
+      const x = edge(c, cols, width), y = edge(r, rows, height);
+      return { x, y, w: edge(c + 1, cols, width) - gap - x, h: edge(r + 1, rows, height) - gap - y };
+    });
   }
 
   // ---------- videos: silent, looping, only while on screen ----------
@@ -154,8 +117,7 @@
 
   function makeTile({ item, c, d }) {
     const node = el("button", { type: "button", className: "tile entering" }, { "--hex": swatches[c].hex });
-    const name = `${swatches[c].name} · ${levels[d].name}`;
-    node.setAttribute("aria-label", `View ${item.t === "v" ? "video" : "photo"} large: ${name}`);
+    const name = `${swatches[c].name} \u00b7 ${levels[d].name}`;
     if (item.t === "v") {
       const video = makeVideo();
       node.append(video);
@@ -164,6 +126,7 @@
       node.append(el("img", { alt: "", decoding: "async" }));
     }
     node.append(el("span", { textContent: name }));
+    node.dataset.name = `${item.t === "v" ? "video" : "photo"}: ${name}`;
     node.addEventListener("click", () => openViewer(shown.findIndex((entry) => entry.item === item)));
     return node;
   }
@@ -189,15 +152,8 @@
 
   function render() {
     const width = wall.clientWidth, height = wall.clientHeight;
-    const narrow = width < 600;
-    // as many places as the window can hold at a comfortable size; fewer if they would not fit on one screen
-    let places = Math.round(clamp(width * height / (narrow ? 9000 : 16000), 8, 60));
-    let list, total, boxes, bottom;
-    for (;; places -= 2) {
-      ({ list, total } = pick(places));
-      ({ boxes, bottom } = fit(list, width, height, narrow ? 4 : 6, narrow));
-      if (bottom <= height || places <= 4) break;
-    }
+    const { list, total, shape } = pick(width, height);
+    const boxes = cells(shape, width, height, width < 600 ? 4 : 6);
     shown = list;
     field.style.height = `${height}px`;
 
@@ -223,6 +179,7 @@
       clearTimeout(node.timer);
       node.classList.remove("leaving");
       node.removeAttribute("tabindex");
+      node.setAttribute("aria-label", `View large, ${node.dataset.name}`);
       const box = boxes[i];
       Object.assign(node.style, { translate: `${box.x}px ${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
       dress(node, item, box.w);
@@ -232,180 +189,66 @@
     for (const node of arriving) node.classList.remove("entering");
     field.classList.add("live");
 
-    $("#count").textContent = list.length < total ? `${list.length} of ${total} pieces` : `All ${total} pieces`;
+    $("#count").textContent = `${list.length} of ${total} pieces`;
     playVisible();
   }
 
   let queued = 0;
   const schedule = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; render(); }); };
 
-  // ---------- the two sliders ----------
-  const sliders = {};
-  function slider(key, options, everything, paint) {
-    const root = $(`#${key}`), out = $(`#${key}-out`), count = options.length;
-    root.style.setProperty("--count", count);
-    const control = root.closest(".control");
-    const segments = options.map((option, i) => {
-      const segment = el("div", { className: `segment${i === 0 ? " first" : ""}${i === count - 1 ? " last" : ""}` });
-      segment.setAttribute("aria-hidden", "true");
-      segment.title = option.name;
-      segment.append(el("span", { className: "name", textContent: option.name }));
-      paint(segment, option, i);
-      return segment;
-    });
-    const handles = ["start", "end"].map((end) => {
-      const handle = el("button", { type: "button", className: `handle ${end}` });
-      handle.dataset.end = end;
-      handle.setAttribute("role", "slider");
-      handle.setAttribute("aria-label", `${end === "start" ? "First" : "Last"} ${key}`);
-      handle.setAttribute("aria-valuemin", 1);
-      handle.setAttribute("aria-valuemax", count);
-      return handle;
-    });
-    root.append(...segments, el("div", { className: "window" }), ...handles);
-
-    function show() {
-      const [low, high] = chosen[key];
-      root.style.setProperty("--lo", low);
-      root.style.setProperty("--hi", high);
-      segments.forEach((segment, i) => segment.classList.toggle("off", !within(i, chosen[key])));
-      handles.forEach((handle, end) => {
-        const i = chosen[key][end];
-        handle.setAttribute("aria-valuenow", i + 1);
-        handle.setAttribute("aria-valuetext", options[i].name);
+  // ---------- dots on a thread: colours add up, levels swap ----------
+  const lists = { colour: swatches, detail: levels };
+  for (const [key, options] of Object.entries(lists)) {
+    options.forEach((option, i) => {
+      const dot = el("button", { type: "button", className: "dot", title: option.name }, option.hex ? { "--hex": option.hex } : {});
+      dot.setAttribute("aria-label", option.name);
+      dot.append(el("span", { textContent: option.name }));
+      dot.addEventListener("click", () => {
+        if (key === "detail") {
+          chosen.detail = i;
+        } else {
+          const set = chosen.colour;
+          if (set.size === options.length) { set.clear(); set.add(i); }   // from all colours, a tap picks just that one
+          else if (!set.delete(i)) set.add(i);
+          if (!set.size) everyColour();
+        }
+        refresh();
       });
-      out.textContent = low === 0 && high === count - 1 ? everything
-        : low === high ? options[low].name : `${options[low].name} to ${options[high].name}`;
-    }
-    sliders[key] = show;
-
-    function set(low, high) {
-      if (chosen[key][0] === low && chosen[key][1] === high) return;
-      chosen[key] = [low, high];
-      changed();
-    }
-    // drag a handle to move one end; drag across the blocks to sweep out a range; tap a block for just that one
-    let drag = null;
-    // along the slider, in blocks: left to right, or top to bottom when it stands up
-    const along = (event) => {
-      const box = root.getBoundingClientRect();
-      return control.dataset.axis === "y" ? (event.clientY - box.top) / box.height * count : (event.clientX - box.left) / box.width * count;
-    };
-    root.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
-      const spot = along(event), [low, high] = chosen[key];
-      let end = event.target.closest(".handle")?.dataset.end;
-      if (!end && document.body.dataset.style !== "chips") {
-        const box = root.getBoundingClientRect(), pixels = (control.dataset.axis === "y" ? box.height : box.width) / count;
-        const toStart = Math.abs(spot - low) * pixels, toEnd = Math.abs(spot - (high + 1)) * pixels;
-        if (Math.min(toStart, toEnd) < 10) end = toStart < toEnd ? "start" : "end";
-      }
-      const block = clamp(Math.floor(spot), 0, count - 1);
-      drag = end ? { end } : { anchor: block, moved: false };
-      root.setPointerCapture(event.pointerId);
-    });
-    root.addEventListener("pointermove", (event) => {
-      if (!drag) return;
-      const share = along(event);
-      const [low, high] = chosen[key];
-      if (drag.end === "start") set(clamp(Math.round(share), 0, high), high);
-      else if (drag.end === "end") set(low, clamp(Math.round(share) - 1, low, count - 1));
-      else {
-        const block = clamp(Math.floor(share), 0, count - 1);
-        if (!drag.moved && block === drag.anchor) return;
-        drag.moved = true;
-        set(Math.min(drag.anchor, block), Math.max(drag.anchor, block));
-      }
-    });
-    root.addEventListener("pointerup", () => {
-      if (drag && !drag.end && !drag.moved) {
-        const alone = chosen[key][0] === drag.anchor && chosen[key][1] === drag.anchor;
-        if (alone) set(0, count - 1); else set(drag.anchor, drag.anchor);
-      }
-      drag = null;
-    });
-    root.addEventListener("pointercancel", () => { drag = null; });
-    root.addEventListener("keydown", (event) => {
-      const end = event.target.dataset.end;
-      const down = control.dataset.axis === "y";   // standing up, the ends run top (spare) to bottom (rich)
-      const move = { ArrowLeft: -1, ArrowUp: down ? -1 : 1, ArrowRight: 1, ArrowDown: down ? 1 : -1, Home: -count, End: count }[event.key];
-      if (!end || !move) return;
-      event.preventDefault();
-      const [low, high] = chosen[key];
-      if (end === "start") set(clamp(low + move, 0, high), high);
-      else set(low, clamp(high + move, low, count - 1));
+      $(`#${key}`).append(dot);
     });
   }
 
-  slider("colour", swatches, "All colours", (segment, swatch) => segment.style.setProperty("--hex", swatch.hex));
-  slider("detail", levels, "All levels", (segment, level, i) => {
-    segment.style.setProperty("--hex", `hsl(33 12% ${84 - i * 19}%)`);
-    if (i > 1) segment.style.setProperty("--text", "#fff");
+  const everyColour = () => swatches.forEach((_, i) => chosen.colour.add(i));
+  $("#all").addEventListener("click", () => { everyColour(); refresh(); });
+  $("#one").addEventListener("click", () => {
+    // never the colour already showing on its own, so every tap changes something
+    const others = swatches.map((_, i) => i).filter((i) => !(chosen.colour.size === 1 && chosen.colour.has(i)));
+    chosen.colour = new Set([others[Math.floor(Math.random() * others.length)]]);
+    refresh();
   });
 
-  // ---------- the address bar remembers the selection ----------
-  const lists = { colour: swatches, detail: levels };
-  function writeAddress() {
-    const parts = Object.entries(lists).filter(([key, options]) => chosen[key][0] > 0 || chosen[key][1] < options.length - 1)
-      .map(([key, options]) => `${key}=${options[chosen[key][0]].id}-${options[chosen[key][1]].id}`);
-    const query = new URLSearchParams(location.search);
-    query.set("layout", document.body.dataset.layout);
-    query.set("style", document.body.dataset.style);
-    try {
-      history.replaceState(null, "", `${location.pathname}?${query}${parts.length ? `#${parts.join("&")}` : ""}`);
-    } catch { /* some browsers refuse this for a page opened straight from disk; the sliders still work */ }
-  }
-  function readAddress() {
-    const wanted = new URLSearchParams(location.hash.slice(1));
-    for (const [key, options] of Object.entries(lists)) {
-      const ends = (wanted.get(key) || "").split("-").map((id) => options.findIndex((option) => option.id === id));
-      chosen[key] = ends.length === 2 && ends[0] >= 0 && ends[1] >= ends[0] ? ends : [...full[key]];
-    }
+  // every visit starts on a different run of neighbouring colours and a different level
+  function surprise() {
+    const size = 2 + Math.floor(Math.random() * 3);
+    const from = Math.floor(Math.random() * (swatches.length - size + 1));
+    chosen.colour = new Set(Array.from({ length: size }, (_, i) => from + i));
+    chosen.detail = Math.floor(Math.random() * levels.length);
   }
   function refresh() {
-    for (const show of Object.values(sliders)) show();
-    const open = Object.keys(full).every((key) => String(chosen[key]) === String(full[key]));
-    reset.disabled = open;
-    // a title for what is showing, e.g. "Teal · Spare to Simple"
-    $("#caption").textContent = open ? "Everything"
-      : ["colour", "detail"].filter((key) => String(chosen[key]) !== String(full[key])).map((key) => $(`#${key}-out`).textContent).join(" · ");
+    $("#all").setAttribute("aria-pressed", String(chosen.colour.size === swatches.length));
+    $("#one").setAttribute("aria-pressed", String(chosen.colour.size === 1));
+    [...$("#colour").children].forEach((dot, i) => dot.setAttribute("aria-pressed", String(chosen.colour.has(i))));
+    [...$("#detail").children].forEach((dot, i) => dot.setAttribute("aria-pressed", String(chosen.detail === i)));
     schedule();
   }
-  function changed() { writeAddress(); refresh(); }
-  reset.addEventListener("click", () => {
-    chosen.colour = [...full.colour];
-    chosen.detail = [...full.detail];
-    changed();
-  });
 
-  // ---------- layout and slider style (the prototype's options) ----------
-  const layouts = ["a", "b", "c", "d"], styles = ["blocks", "line", "chips"];
-  function look(layout, style) {
-    const body = document.body;
-    body.dataset.layout = layouts.includes(layout) ? layout : body.dataset.layout;
-    body.dataset.style = styles.includes(style) ? style : body.dataset.style;
-    // layouts A and D stand the detail slider up beside the wall
-    $("#detail-control").dataset.axis = "ad".includes(body.dataset.layout) ? "y" : "x";
-    for (const button of document.querySelectorAll("[data-layout]:not(body)")) {
-      button.setAttribute("aria-pressed", String(button.dataset.layout === body.dataset.layout));
-    }
-    for (const button of document.querySelectorAll("[data-style]:not(body)")) {
-      button.setAttribute("aria-pressed", String(button.dataset.style === body.dataset.style));
-    }
+  // the icons in the top bar are copies of the links in the Projects menu
+  for (const link of document.querySelectorAll("#menu .social a")) {
+    const icon = el("a", { href: link.href, target: "_blank", rel: "noopener", title: link.textContent.trim() });
+    icon.setAttribute("aria-label", icon.title);
+    icon.append(link.querySelector("svg").cloneNode(true));
+    $(".socials").append(icon);
   }
-  document.querySelector(".options").addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    look(button.dataset.layout, button.dataset.style);
-    writeAddress();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (!viewer.hidden || menu.open || event.metaKey || event.ctrlKey || event.altKey || event.target.closest("input, textarea")) return;
-    if (layouts[Number(event.key) - 1]) look(layouts[Number(event.key) - 1]);
-    else if (event.key.toLowerCase() === "s") look(null, styles[(styles.indexOf(document.body.dataset.style) + 1) % styles.length]);
-    else return;
-    writeAddress();
-  });
 
   // ---------- the menu ----------
   $("#menu-open").addEventListener("click", () => { menu.showModal(); playVisible(); });
@@ -477,10 +320,6 @@
     timer = setTimeout(schedule, first ? 0 : 150);
   }).observe(wall);
   document.addEventListener("visibilitychange", playVisible);
-  window.addEventListener("hashchange", () => { readAddress(); refresh(); });
-  const asked = new URLSearchParams(location.search);
-  look(asked.get("layout"), asked.get("style"));
-  $("#options").open = window.innerWidth > 760;
-  readAddress();
+  surprise();
   refresh();
 })();

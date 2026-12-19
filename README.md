@@ -1,7 +1,7 @@
 # Spare & Rich
 
-A wall of photos and silent looping videos, narrowed by two sliders: **Hue** (10 colours) and
-**Detail** (4 levels: spare, simple, layered, rich). Plain HTML, CSS and JavaScript, no build
+A wall of photos and silent looping videos, narrowed by two rows of dots: **Colour** (10 colours, any mix, all, or one at random) and
+**Detail** (one of spare, simple, layered or rich). Plain HTML, CSS and JavaScript, no build
 step for the site itself.
 
 ## Run it
@@ -10,8 +10,7 @@ step for the site itself.
 python3 tools/serve.py
 ```
 
-Open http://localhost:8765. Use `python3 tools/serve.py 8766` for another port. Press `1`–`4` for the four layouts and `S`
-for the three slider styles, or set them in the address: `?layout=b&style=line#colour=teal-sky&detail=spare-simple`.
+Open http://localhost:8765. Use `python3 tools/serve.py 8766` for another port.
 
 ## What is where
 
@@ -27,6 +26,9 @@ tools/
   serve.py        local preview server
 docs/
   layout-studies.png / .html   the colour-block layout studies
+  lofi-layouts.png             later layout sketches; the site uses layout A
+  axis-styles.png              picker styles; the site uses dots
+  hue-detail-poster.jpg        every piece, arranged by hue and detail
   previous/       earlier versions of the site code
 .github/workflows/pages.yml    deploys site/ to GitHub Pages
 ```
@@ -34,7 +36,8 @@ docs/
 The menu (videos, photo books, social accounts) is plain links in `site/index.html`.
 
 Start reading at `site/app.js`. It picks which pieces to show, lays them out to fill the window, and runs the two
-sliders. The four layouts and three slider styles are in `site/style.css`.
+rows of dots. Their look is in `site/style.css`. The page never scrolls. It shows at least ten pieces, more as colours are added and the
+window allows, in hue order from left to right.
 
 ## Change the pieces
 

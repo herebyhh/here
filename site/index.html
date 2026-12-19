@@ -8,46 +8,27 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-layout="a" data-style="blocks">
-  <header class="panel">
-    <div class="brand">
-      <h1>Spare &amp; Rich</h1>
-      <p class="tagline">Colour on one axis, how much is going on in the picture on the other.</p>
-    </div>
+<body>
+  <header class="topbar">
+    <h1>Spare &amp; Rich</h1>
+    <nav class="socials" aria-label="Social accounts"></nav>
     <button type="button" id="menu-open" aria-haspopup="dialog">Projects</button>
-    <div class="state">
-      <p id="caption"></p>
-      <p class="count-line"><span id="count" role="status"></span> <button type="button" id="reset">Show all</button></p>
-    </div>
-    <details class="options" id="options" open>
-      <summary>Prototype options</summary>
-      <div class="option-row" role="group" aria-label="Layout">
-        <span>Layout</span>
-        <button type="button" data-layout="a" aria-label="Layout A">A</button>
-        <button type="button" data-layout="b" aria-label="Layout B">B</button>
-        <button type="button" data-layout="c" aria-label="Layout C">C</button>
-        <button type="button" data-layout="d" aria-label="Layout D">D</button>
-      </div>
-      <div class="option-row" role="group" aria-label="Slider style">
-        <span>Sliders</span>
-        <button type="button" data-style="blocks">Blocks</button>
-        <button type="button" data-style="line">Line</button>
-        <button type="button" data-style="chips">Chips</button>
-      </div>
-      <p class="keys">Keys: 1&ndash;4 layouts, S sliders</p>
-    </details>
   </header>
 
-  <main id="wall"><div id="field"></div></main>
-
-  <section class="control" id="colour-control" data-axis="x" aria-label="Hue">
-    <div class="control-head"><span>Hue</span><output id="colour-out"></output></div>
-    <div class="range" id="colour"></div>
-  </section>
-  <section class="control" id="detail-control" data-axis="x" aria-label="Detail">
-    <div class="control-head"><span>Detail</span><output id="detail-out"></output></div>
-    <div class="range" id="detail"></div>
-  </section>
+  <main id="home">
+    <div id="wall"><div id="field"></div></div>
+    <section id="pickers" aria-label="Colour and detail">
+      <div class="colour-side">
+        <div class="color-buttons">
+          <button type="button" id="all" aria-label="All colors">All<span> colors</span></button>
+          <button type="button" id="one" aria-label="One color" title="One random color">One<span> color</span></button>
+        </div>
+        <div class="picker" id="colour" role="group" aria-label="Colour"></div>
+      </div>
+      <div class="picker" id="detail" role="group" aria-label="Detail"></div>
+    </section>
+    <p id="count" class="sr-only" role="status"></p>
+  </main>
 
   <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Single piece" tabindex="-1">
     <div id="stage"></div>

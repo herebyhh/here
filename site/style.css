@@ -66,7 +66,7 @@ body[data-layout="c"] .options, body[data-layout="d"] .options { border: 0; padd
 body[data-layout="c"] .options:not([open]) summary, body[data-layout="d"] .options:not([open]) summary { text-align: right; }
 
 /* ---------- the wall ---------- */
-#wall { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+#wall { min-width: 0; min-height: 0; overflow: hidden; }
 #field { position: relative; overflow: clip; }
 .tile { position: absolute; top: 0; left: 0; overflow: hidden; background: var(--hex); }
 #field.live .tile { transition: translate .55s cubic-bezier(.2, .7, .2, 1), width .55s cubic-bezier(.2, .7, .2, 1),
@@ -145,7 +145,7 @@ body[data-style="line"] .control[data-axis="y"] .handle.end { top: calc((var(--h
 
 /* ---------- style 3: chips, separate swatches you sweep across ---------- */
 body[data-style="chips"] { --vw: 86px; }
-body[data-style="chips"] .range { height: 40px; gap: 6px; }
+body[data-style="chips"] .range { height: 40px; gap: 15px; }
 body[data-style="chips"] .control[data-axis="y"] .range { height: 100%; }
 body[data-style="chips"] .window { display: none; }
 body[data-style="chips"] .segment { border-radius: 999px; }
@@ -191,6 +191,7 @@ body[data-style="chips"] .control[data-axis="y"] .handle.end { top: calc((var(--
   body[data-style="line"] #colour.range { height: 24px; }
   body[data-style="line"] { --vw: 66px; }
   body[data-style="chips"] { --vw: 72px; }
+  body[data-style="chips"] .range { gap: 10px; }
   .control-head { margin-bottom: 7px; }
 }
 @media (max-height: 620px) and (min-width: 761px) {

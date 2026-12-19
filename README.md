@@ -17,10 +17,10 @@ for the three slider styles, or set them in the address: `?layout=b&style=line#c
 
 ```
 site/             the website: index.html, style.css, app.js, catalogue.js, media/   <- this is what gets deployed
-  media/          web-ready copies of the 200 pieces, no camera or location data
+  media/          web-ready copies of the 400 pieces, no camera or location data
 source/           full-size copies of the picked originals (local only, not in git, see below)
 curation/
-  picks.csv       the 200 pieces: colour, level, source file in source/. The first row per tile is shown first
+  picks.csv       the 400 pieces: colour, level, source file in source/. The first row per tile is shown first
   codes.csv       private lookup from site file names back to originals (local only, not in git)
 tools/
   build.py        turns source/ + picks.csv into site/media and site/catalogue.js
@@ -51,12 +51,12 @@ and device data is stripped.
 2. In the repository, open Settings, then Pages, and set Source to **GitHub Actions**.
 3. Each push to `main` publishes `site/`. The site uses relative links, so it works at `https://<name>.github.io/<repo>/`.
 
-`site/media` is about 130 MB, well inside GitHub Pages' 1 GB limit. The page has `noindex` set, so search engines
+`site/media` is about 390 MB, well inside GitHub Pages' 1 GB limit. The page has `noindex` set, so search engines
 are asked to skip it while it is a prototype.
 
 ## Not in git, on purpose
 
-- **`source/`** holds the full-size originals (about 0.8 GB). They are too big to be comfortable in a repository and
+- **`source/`** holds the full-size originals (about 1.6 GB). They are too big to be comfortable in a repository and
   they carry camera and location data. The deployed site never uses them. To commit them anyway, take `/source/` out of
   `.gitignore`, but strip the metadata first.
 - **`curation/codes.csv`** maps the site's anonymous file names to original file names.

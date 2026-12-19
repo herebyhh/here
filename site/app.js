@@ -13,16 +13,17 @@
   };
 
   // ---------- which pieces to show ----------
-  // Each colour x detail combination has a queue: its first pick, then a video if it has one, then the rest.
+  // Each colour x detail combination has a queue, taking photos and videos in turn.
   const queues = [];
   swatches.forEach((swatch, c) => levels.forEach((level, d) => {
     const list = items.filter((item) => item.s === swatch.id && item.l === level.id);
-    const video = list.findIndex((item, i) => i > 0 && item.t === "v");
-    if (video > 1) list.splice(1, 0, ...list.splice(video, 1));
-    // a fixed scrambled order, so spare places are spread across the wall rather than filled left to right
-    let order = 2166136261;
-    for (const letter of `${swatch.id}/${level.id}`) order = Math.imul(order ^ letter.charCodeAt(0), 16777619);
-    if (list.length) queues.push({ c, d, list, order: order >>> 0 });
+    // every other combination leads with a video, so a small window still has both
+    const photos = list.filter((item) => item.t === "p"), videos = list.filter((item) => item.t === "v");
+    const [first, second] = (c + d) % 2 ? [videos, photos] : [photos, videos];
+    const turns = [];
+    for (let i = 0; i < Math.max(first.length, second.length); i++) turns.push(...[first[i], second[i]].filter(Boolean));
+    // dealt in diagonals: the first ten places hold every colour once, at mixed levels
+    if (turns.length) queues.push({ c, d, list: turns, order: ((d - c % levels.length + levels.length) % levels.length) * 100 + c });
   }));
   queues.sort((a, b) => a.order - b.order);
 
@@ -45,7 +46,7 @@
     return { list, total };
   }
 
-  // ---------- layout: justified rows, sized so the selection fills the window ----------
+  // ---------- layout: justified rows, sized so the selection fills the window and never scrolls ----------
   function breakRows(ratios, width, gap, target) {
     const cost = [0], from = [0];
     for (let end = 1; end <= ratios.length; end++) {
@@ -87,7 +88,7 @@
         best = { rows, cover, miss, scale: tall ? factor : 1, stretch: tall ? 1 : Math.min(factor, 1.15) };
       }
     }
-    // no arrangement fits: too many pieces for one window even at the smallest size, so let it scroll
+    // no arrangement fits: render() sees the overflow and tries again with fewer pieces
     const { rows, scale, stretch } = best || { rows: breakRows(ratios, width, gap, smallest), scale: 1, stretch: 1 };
     const gaps = gap * (rows.length - 1);
     let y = Math.max(0, Math.floor((height - ((used(rows) - gaps) * scale * stretch + gaps)) / 2));
@@ -188,12 +189,16 @@
   function render() {
     const width = wall.clientWidth, height = wall.clientHeight;
     const narrow = width < 600;
-    // always more places than combinations, so the default view has room for some moving pieces
-    const places = narrow ? 52 : Math.round(clamp(width * height / 15000, 52, 72));
-    const { list, total } = pick(places);
+    // as many places as the window can hold at a comfortable size; fewer if they would not fit on one screen
+    let places = Math.round(clamp(width * height / (narrow ? 9000 : 16000), 8, 60));
+    let list, total, boxes, bottom;
+    for (;; places -= 2) {
+      ({ list, total } = pick(places));
+      ({ boxes, bottom } = fit(list, width, height, narrow ? 4 : 6, narrow));
+      if (bottom <= height || places <= 4) break;
+    }
     shown = list;
-    const { boxes, bottom } = fit(list, width, height, narrow ? 4 : 6, narrow);
-    field.style.height = `${bottom}px`;
+    field.style.height = `${height}px`;
 
     const keep = new Set(list.map((entry) => entry.item.id));
     for (const [id, node] of tiles) {
@@ -363,7 +368,6 @@
     // a title for what is showing, e.g. "Teal · Spare to Simple"
     $("#caption").textContent = open ? "Everything"
       : ["colour", "detail"].filter((key) => String(chosen[key]) !== String(full[key])).map((key) => $(`#${key}-out`).textContent).join(" · ");
-    wall.scrollTop = 0;
     schedule();
   }
   function changed() { writeAddress(); refresh(); }

@@ -1,67 +1,82 @@
 # Spare & Rich
 
-A wall of photos and silent looping videos, narrowed by two rows of dots: **Colour** (10 colours, any mix, all, or one at random) and
-**Detail** (one of spare, simple, layered or rich). Plain HTML, CSS and JavaScript, no build
-step for the site itself.
+**A home for a camera roll, sorted by color and by how much is going on.**
 
-## Run it
+[See it live →](https://herebyhh.github.io/spare-and-rich/)
 
-```bash
-python3 tools/serve.py
-```
+![Nine views of the home page on laptops, from one color at its sparest to nearly every color at its richest](docs/gallery.jpg)
 
-Open http://localhost:8765. Use `python3 tools/serve.py 8766` for another port.
+It started with a phone full of random iPhone pictures and one wish: to show them off beautifully. Not as a feed, and not as albums sorted by trip. Just two questions about every picture:
 
-## What is where
+- **What color is it?** Ten of them, from Mist to Shadow.
+- **How much is going on?** Spare ── Simple ── Layered ── Rich.
 
-```
-site/             the website: index.html, style.css, app.js, catalogue.js, media/   <- this is what gets deployed
-  media/          web-ready copies of the 400 pieces, no camera or location data
-source/           full-size copies of the picked originals (local only, not in git, see below)
-curation/
-  picks.csv       the 400 pieces: colour, level, source file in source/. The first row per tile is shown first
-  codes.csv       private lookup from site file names back to originals (local only, not in git)
-tools/
-  build.py        turns source/ + picks.csv into site/media and site/catalogue.js
-  serve.py        local preview server
-docs/
-  layout-studies.png / .html   the colour-block layout studies
-  lofi-layouts.png             later layout sketches; the site uses layout A
-  axis-styles.png              picker styles; the site uses dots
-  hue-detail-poster.jpg        every piece, arranged by hue and detail
-  previous/       earlier versions of the site code
-.github/workflows/pages.yml    deploys site/ to GitHub Pages
-```
+## The raw material
 
-The menu (videos, photo books, social accounts) is plain links in `site/index.html`.
+About 2,600 photos and clips, narrowed to 400: ten for every color at every level of detail. 240 are photographs and 160 are videos, which play silently on a loop, like a picture frame that happens to be alive.
 
-Start reading at `site/app.js`. It picks which pieces to show, lays them out to fill the window, and runs the two
-rows of dots. Their look is in `site/style.css`. The page never scrolls. It shows at least ten pieces, more as colours are added and the
-window allows, in hue order from left to right.
+![All 400 pieces in one chart: color runs across, detail runs down from spare to rich](docs/story/collection.jpg)
 
-## Change the pieces
+## 1. Four doodles
 
-1. Edit `curation/picks.csv`. Swatches: mist, blush, terracotta, amber, gold, sage, teal, sky, ink, shadow.
-   Levels: spare, simple, layered, rich.
-2. Put the new original in `source/` at the path the `source` column names.
-3. `python3 tools/build.py` (needs macOS, `ffmpeg` and Pillow). It only makes what is new and removes media that
-   is no longer picked.
+A header, two controls, a grid of pictures. One rule showed up early and never left: **the page doesn't scroll, and nothing sits on top of the pictures.**
 
-Photos become WebP in two sizes. Videos become muted H.264 in two sizes, trimmed to 8 seconds. All camera, location
-and device data is stripped.
+![Four hand-drawn wireframes on black: header in green, controls in blue, picture grid in red](docs/story/doodles.png)
 
-## Deploy to GitHub Pages
+## 2. Twenty-six layouts, no photos
 
-1. Make a repository on GitHub and push this folder to it (branch `main`).
-2. In the repository, open Settings, then Pages, and set Source to **GitHub Actions**.
-3. Each push to `main` publishes `site/`. The site uses relative links, so it works at `https://<name>.github.io/<repo>/`.
+Real pictures flatter any layout, so they were swapped for blocks of color and the structure had to stand on its own. Anything that floated over the grid was out. (The working title then was *Hue & Flourish*.)
 
-`site/media` is about 390 MB, well inside GitHub Pages' 1 GB limit. The page has `noindex` set, so search engines
-are asked to skip it while it is a prototype.
+![Twenty-six layout studies drawn as colored blocks, with the shortlisted ones marked](docs/story/layout-studies.jpg)
 
-## Not in git, on purpose
+## 3. The turn: stop drawing a chart
 
-- **`source/`** holds the full-size originals (about 1.6 GB). They are too big to be comfortable in a repository and
-  they carry camera and location data. The deployed site never uses them. To commit them anyway, take `/source/` out of
-  `.gitignore`, but strip the metadata first.
-- **`curation/codes.csv`** maps the site's anonymous file names to original file names.
+The first idea was a true two-axis space: color one way, busyness the other. But a chart promises a precision that photographs can't keep. No picture sits at an exact point.
+
+So the axes became two plain choosers feeding one grid. Back to rough sketches:
+
+![Lo-fi layouts A to D and F: top pickers, bottom dock, side rail, sentence, picture frame](docs/lofi-layouts.png)
+
+*E is missing on purpose. It pulled color and detail apart, and those two belong side by side.*
+
+## 4. Build them all, then choose
+
+Sketches can't tell you how a page feels, so all five were built and switched between with a temporary toggle, over the same ten pictures.
+
+![The five working prototypes side by side](docs/story/prototypes.jpg)
+
+## 5. Choosing the control
+
+The layout was only half of it. What do you actually touch? On the left, controls that pick a run of neighboring colors. On the right, controls that pick any mix.
+
+![Seven styles of control: blocks, line, ribbon, chips, dots, words and tick marks](docs/axis-styles.png)
+
+**Dots won.** They take any mix, stay tiny until chosen, and are about the lightest thing you can put on a page. Color takes as many as you like; detail takes exactly one.
+
+![The finished control bar: named color dots with All colors and One color buttons, then four dots for detail](docs/story/dots.png)
+
+## Where it landed
+
+- **Pictures first.** The controls stay tucked away and slide up from the bottom when you want them, never over a picture.
+- **One screen.** No scrolling, on a laptop or a phone.
+- **The wall grows with the question.** At least ten pictures, and more as you add colors.
+- **Color stays in order.** Hues run left to right, just like the dots.
+- **Never the same front door.** Each visit opens on a different selection.
+- **One tap to wander.** *All colors* opens everything up; *One color* picks one for you.
+- **Everything else is tucked away.** Videos, photo books and social links live in one *Projects* menu.
+
+## Left on the cutting-room floor
+
+| Tried | Why it went |
+| --- | --- |
+| Controls floating over the pictures | They covered the pictures |
+| Color and detail as chart axes | Photographs can't be plotted that precisely |
+| Color and detail in separate places | They're one question, asked together |
+| Sliding handles | They can only hold neighboring colors |
+| Little picture icons as controls | They never felt right |
+| Exactly ten pictures, always | A bigger mix deserves a bigger wall |
+| *Still* ── *Lavish* | *Spare* ── *Rich* says it better |
+
+---
+
+Plain HTML, CSS and JavaScript, no frameworks. [How to run, change and publish it](docs/BUILDING.md).

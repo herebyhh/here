@@ -4,29 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Spare &amp; Rich</title>
-  <link rel="icon" href="data:,">
+  <title>here, by hh | spare + rich</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>Spare &amp; Rich</h1>
+    <h1>here, by hh | spare + rich</h1>
     <nav class="socials" aria-label="Social accounts"></nav>
     <button type="button" id="menu-open" aria-haspopup="dialog">Projects</button>
   </header>
 
   <main id="home">
     <div id="wall"><div id="field"></div></div>
-    <section id="pickers" aria-label="Colour and detail">
-      <div class="colour-side">
-        <div class="color-buttons">
-          <button type="button" id="all" aria-label="All colors">All<span> colors</span></button>
-          <button type="button" id="one" aria-label="One color" title="One random color">One<span> color</span></button>
+    <div id="dock">
+      <button type="button" id="dock-handle" aria-expanded="false" aria-controls="drawer">Color + detail</button>
+      <div id="drawer" inert>
+        <div class="clip">
+          <section id="pickers" aria-label="Colour and detail">
+            <div class="colour-side">
+              <div class="color-buttons">
+                <button type="button" id="all" aria-label="All colors">All<span> colors</span></button>
+                <button type="button" id="one" aria-label="One color" title="One random color">One<span> color</span></button>
+              </div>
+              <div class="picker" id="colour" role="group" aria-label="Colour"></div>
+            </div>
+            <div class="picker" id="detail" role="group" aria-label="Detail"></div>
+          </section>
         </div>
-        <div class="picker" id="colour" role="group" aria-label="Colour"></div>
       </div>
-      <div class="picker" id="detail" role="group" aria-label="Detail"></div>
-    </section>
+    </div>
     <p id="count" class="sr-only" role="status"></p>
   </main>
 
@@ -37,7 +44,7 @@
 
   <dialog id="menu" aria-label="Menu">
     <div class="menu-page">
-      <form method="dialog" class="menu-head"><p>Spare &amp; Rich</p><button>Close</button></form>
+      <form method="dialog" class="menu-head"><p>here, by hh | spare + rich</p><button>Close</button></form>
       <div class="menu-columns">
         <section><h2>Videos</h2><ul>
           <li><a href="https://youtu.be/yrFXAYU0tXk" target="_blank" rel="noopener">The Cobalt Hours</a></li>

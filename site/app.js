@@ -242,6 +242,25 @@
     schedule();
   }
 
+  // ---------- the bar along the bottom: tucked away until asked for, and it never covers a picture ----------
+  const dock = $("#dock"), drawer = $("#drawer"), handle = $("#dock-handle");
+  function expand(open) {
+    drawer.classList.toggle("open", open);
+    drawer.inert = !open;
+    handle.setAttribute("aria-expanded", String(open));
+  }
+  handle.addEventListener("click", () => expand(!drawer.classList.contains("open")));
+  let pull = null;   // a swipe up opens it, a swipe down puts it away
+  dock.addEventListener("touchstart", (event) => { pull = event.touches.length === 1 ? event.touches[0].clientY : null; }, { passive: true });
+  dock.addEventListener("touchend", (event) => {
+    if (pull === null) return;
+    const dy = event.changedTouches[0].clientY - pull;
+    pull = null;
+    if (Math.abs(dy) < 24) return;   // an ordinary tap
+    event.preventDefault();
+    expand(dy < 0);
+  });
+
   // the icons in the top bar are copies of the links in the Projects menu
   for (const link of document.querySelectorAll("#menu .social a")) {
     const icon = el("a", { href: link.href, target: "_blank", rel: "noopener", title: link.textContent.trim() });

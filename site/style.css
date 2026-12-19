@@ -26,8 +26,18 @@ p { margin: 0; }
 .socials a:hover { background: rgb(0 0 0 / .07); }
 
 /* ---------- home: the pictures, with the two axes along the bottom ---------- */
-#home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px var(--edge) calc(14px + env(safe-area-inset-bottom)); }
-#pickers { --row: 40px; flex: none; display: flex; align-items: flex-start; gap: 4px 48px; padding-bottom: 14px; }
+#home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px var(--edge) calc(4px + env(safe-area-inset-bottom)); }
+#pickers { --row: 40px; display: flex; align-items: flex-start; gap: 4px 48px; padding: 6px var(--edge) 14px; }
+
+/* a handle that is always there, and the pickers that slide up under it, pushing the pictures rather than covering them */
+#dock { flex: none; touch-action: none; }
+#dock-handle { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto; padding: 5px 28px; border-radius: 999px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+#dock-handle:hover { color: var(--ink); }
+#dock-handle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; rotate: 45deg; translate: 0 2px; transition: rotate .3s, translate .3s; }
+#dock-handle[aria-expanded="true"]::after { rotate: 225deg; translate: 0 -2px; }
+#drawer { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s .3s; }
+#drawer.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease; }
+#drawer > .clip { min-height: 0; overflow: hidden; margin-inline: calc(-1 * var(--edge)); }
 #wall { flex: 1; }
 
 /* ---------- dots on a thread: small until picked, names underneath ---------- */
@@ -115,7 +125,7 @@ p { margin: 0; }
 }
 @media (max-width: 760px) {
   :root { --edge: 10px; }
-  #home { gap: 8px; padding-top: 8px; }
+  #home { gap: 4px; padding-top: 8px; }
   #pickers { padding-bottom: 8px; }
   .colour-side { gap: 6px; }
   .color-buttons button { padding: 0 8px; }
@@ -133,8 +143,9 @@ p { margin: 0; }
 @media (max-height: 520px) {
   .topbar { padding-block: 5px; }
   .topbar h1 { font-size: 19px; }
-  #home { gap: 8px; padding-block: 6px 8px; }
-  #pickers { --row: 30px; padding-bottom: 4px; }
+  #home { gap: 3px; padding-block: 6px 2px; }
+  #pickers { --row: 30px; padding-block: 4px; }
+  #dock-handle { padding-block: 2px; }
   #colour .dot[aria-pressed="true"]::before { width: 24px; height: 24px; }
   .dot { font-size: 10px; line-height: 13px; height: calc(var(--row) + 13px); }
   .colour-side { flex: 7; }
@@ -142,6 +153,17 @@ p { margin: 0; }
   .color-buttons button { height: 20px; font-size: 10px; }
   #detail .dot[aria-pressed="true"]::before { width: 15px; height: 15px; }
 }
+/* ---------- portrait: everything stacks, and the two colour buttons sit side by side ---------- */
+@media (orientation: portrait) {
+  .topbar h1 { flex-basis: 100%; }
+  .socials { margin-right: auto; }
+  #pickers { flex-direction: column; align-items: stretch; gap: 8px; }
+  .colour-side { flex: none; flex-direction: column; align-items: stretch; gap: 8px; }
+  #colour, #detail { flex: none; }
+  .color-buttons { flex-direction: row; gap: 8px; }
+  .color-buttons button { flex: 1; height: 30px; font-size: 12px; }
+  .color-buttons span { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) {
-  #field.live .tile, .dot::before, .tile span { transition: none; }
+  #field.live .tile, .dot::before, .tile span, #drawer, #drawer.open, #dock-handle::after { transition: none; }
 }

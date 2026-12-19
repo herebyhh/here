@@ -31,6 +31,8 @@ docs/
 .github/workflows/pages.yml    deploys site/ to GitHub Pages
 ```
 
+The menu (videos, photo books, social accounts) is plain links in `site/index.html`.
+
 Start reading at `site/app.js`. It picks which pieces to show, lays them out to fill the window, and runs the two
 sliders. The four layouts and three slider styles are in `site/style.css`.
 

@@ -14,6 +14,7 @@
       <h1>Spare &amp; Rich</h1>
       <p class="tagline">Colour on one axis, how much is going on in the picture on the other.</p>
     </div>
+    <button type="button" id="menu-open" aria-haspopup="dialog">Projects</button>
     <div class="state">
       <p id="caption"></p>
       <p class="count-line"><span id="count" role="status"></span> <button type="button" id="reset">Show all</button></p>
@@ -52,6 +53,33 @@
     <div id="stage"></div>
     <button type="button" class="close" aria-label="Close">&times;</button>
   </div>
+
+  <dialog id="menu" aria-label="Menu">
+    <div class="menu-page">
+      <form method="dialog" class="menu-head"><p>Spare &amp; Rich</p><button>Close</button></form>
+      <div class="menu-columns">
+        <section><h2>Videos</h2><ul>
+          <li><a href="https://youtu.be/yrFXAYU0tXk" target="_blank" rel="noopener">The Cobalt Hours</a></li>
+          <li><a href="https://vimeo.com/1209117632" target="_blank" rel="noopener">The Golden Hours: Off Campus</a></li>
+          <li><a href="https://youtu.be/MozJeWRP-CM" target="_blank" rel="noopener">Living in Light: In Motion</a></li>
+          <li><a href="https://youtu.be/Y2FCO4XN9rM" target="_blank" rel="noopener">Textures of Water</a></li>
+          <li class="set"><span>Ink in the Sink</span><span class="parts"><a href="https://youtu.be/3Uiw4AzyFE8" target="_blank" rel="noopener">I</a><a href="https://youtu.be/7-HylMcyBXU" target="_blank" rel="noopener">II</a><a href="https://youtu.be/TW7_K7BrNQY" target="_blank" rel="noopener">III</a><a href="https://youtu.be/Mi33_UzYpkA" target="_blank" rel="noopener">IV</a></span></li>
+          <li><a href="https://youtu.be/JcwpOv4ol3E" target="_blank" rel="noopener">The Golden Hours: In Motion</a></li>
+        </ul></section>
+        <section><h2>Photo books</h2><ul>
+          <li class="set stack"><span>Living in Light</span><span class="parts"><a href="https://heyzine.com/flip-book/8652224c73.html" target="_blank" rel="noopener">Daylight</a><a href="https://heyzine.com/flip-book/5a51c1bc25.html" target="_blank" rel="noopener">Setting Light</a><a href="https://heyzine.com/flip-book/b0eb457717.html" target="_blank" rel="noopener">Refracted Light</a></span></li>
+          <li><a href="https://heyzine.com/flip-book/854fe75259.html" target="_blank" rel="noopener">The Golden Hours</a></li>
+          <li><a href="https://heyzine.com/flip-book/ea8a10b7f4.html" target="_blank" rel="noopener">The Four-Walled World</a></li>
+        </ul></section>
+        <section class="social"><h2>Elsewhere</h2><ul>
+          <li><a href="https://www.instagram.com/herebyhh/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@herebyhh" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.youtube.com/@herebyhh" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.flickr.com/photos/shotoniphonebyhh/" target="_blank" rel="noopener">Flickr archive</a></li>
+        </ul></section>
+      </div>
+    </div>
+  </dialog>
 
   <script src="catalogue.js"></script>
   <script src="app.js"></script>

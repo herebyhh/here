@@ -4,6 +4,7 @@
   const $ = (selector) => document.querySelector(selector);
   const wall = $("#wall"), field = $("#field"), reset = $("#reset"), viewer = $("#viewer"), stage = $("#stage");
   const behind = [$(".panel"), wall, $("#colour-control"), $("#detail-control")];
+  const menu = $("#menu");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const el = (tag, props = {}, vars = {}) => {
@@ -132,7 +133,7 @@
   function playVisible() {
     const limit = wall.clientWidth < 600 ? 6 : 24;
     const videos = [...field.querySelectorAll(".tile:not(.leaving) video")];
-    const allowed = new Set(viewer.hidden && !document.hidden ? videos.filter((v) => onScreen.has(v)).slice(0, limit) : []);
+    const allowed = new Set(viewer.hidden && !menu.open && !document.hidden ? videos.filter((v) => onScreen.has(v)).slice(0, limit) : []);
     for (const video of field.querySelectorAll("video")) {
       if (allowed.has(video)) play(video); else video.pause();
     }
@@ -399,12 +400,16 @@
     writeAddress();
   });
   document.addEventListener("keydown", (event) => {
-    if (!viewer.hidden || event.metaKey || event.ctrlKey || event.altKey || event.target.closest("input, textarea")) return;
+    if (!viewer.hidden || menu.open || event.metaKey || event.ctrlKey || event.altKey || event.target.closest("input, textarea")) return;
     if (layouts[Number(event.key) - 1]) look(layouts[Number(event.key) - 1]);
     else if (event.key.toLowerCase() === "s") look(null, styles[(styles.indexOf(document.body.dataset.style) + 1) % styles.length]);
     else return;
     writeAddress();
   });
+
+  // ---------- the menu ----------
+  $("#menu-open").addEventListener("click", () => { menu.showModal(); playVisible(); });
+  menu.addEventListener("close", playVisible);
 
   // ---------- single piece ----------
   let viewing = -1;

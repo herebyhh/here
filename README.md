@@ -1,5 +1,7 @@
 # Spare & Rich
 
+![a visual study on light, lines, and living](docs/story/motto.png)
+
 **A home for a camera roll, sorted by color and by how much is going on.**
 
 [See it live →](https://herebyhh.github.io/spare-and-rich/)

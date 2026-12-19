@@ -80,12 +80,14 @@ body[data-layout="c"] .options:not([open]) summary, body[data-layout="d"] .optio
 .menu-columns a { color: inherit; text-decoration: none; text-underline-offset: 4px; }
 .menu-columns li > a { display: block; padding: 10px 0; }
 .menu-columns a:hover { text-decoration: underline; }
-.menu-columns .set { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }
-.menu-columns .set.stack { flex-direction: column; align-items: flex-start; gap: 6px; }
+.menu-columns .social li > a { display: flex; align-items: center; gap: 10px; }
+.icon { width: 18px; height: 18px; flex: none; }
+.menu-columns .set { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; }
 .parts { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--sans); font-size: 12px; }
 .parts a { min-width: 28px; text-align: center; padding: 3px 9px; border: 1px solid rgb(0 0 0 / .2); border-radius: 999px; }
 .parts a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 @media (max-width: 760px) {
+  .menu-head { margin-bottom: 18px; }
   .menu-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .menu-columns li { font-size: 17px; }
   .menu-columns li > a, .menu-columns .set { padding: 7px 0; }

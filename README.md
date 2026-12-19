@@ -1,10 +1,10 @@
-# Spare & Rich
+# here, by hh
 
 ![a visual study on light, lines, and living](docs/story/motto.png)
 
 **A home for a camera roll, sorted by color and by how much is going on.**
 
-[See it live →](https://herebyhh.github.io/spare-and-rich/)
+[See it live →](https://herebyhh.github.io/here/)
 
 ![Nine views of the home page on laptops, from one color at its sparest to nearly every color at its richest](docs/gallery.jpg)
 

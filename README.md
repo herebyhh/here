@@ -54,29 +54,3 @@ The layout was only half of it. What do you actually touch? On the left, control
 **Dots won.** They take any mix, stay tiny until chosen, and are about the lightest thing you can put on a page. Color takes as many as you like; detail takes exactly one.
 
 ![The finished control bar: named color dots with All colors and One color buttons, then four dots for detail](docs/story/dots.png)
-
-## Where it landed
-
-- **Pictures first.** The controls stay tucked away and slide up from the bottom when you want them, never over a picture.
-- **One screen.** No scrolling, on a laptop or a phone.
-- **The wall grows with the question.** At least ten pictures, and more as you add colors.
-- **Color stays in order.** Hues run left to right, just like the dots.
-- **Never the same front door.** Each visit opens on a different selection.
-- **One tap to wander.** *All colors* opens everything up; *One color* picks one for you.
-- **Everything else is tucked away.** Videos, photo books and social links live in one *Projects* menu.
-
-## Left on the cutting-room floor
-
-| Tried | Why it went |
-| --- | --- |
-| Controls floating over the pictures | They covered the pictures |
-| Color and detail as chart axes | Photographs can't be plotted that precisely |
-| Color and detail in separate places | They're one question, asked together |
-| Sliding handles | They can only hold neighboring colors |
-| Little picture icons as controls | They never felt right |
-| Exactly ten pictures, always | A bigger mix deserves a bigger wall |
-| *Still* ── *Lavish* | *Spare* ── *Rich* says it better |
-
----
-
-Plain HTML, CSS and JavaScript, no frameworks. [How to run, change and publish it](docs/BUILDING.md).

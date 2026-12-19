@@ -55,4 +55,10 @@ The layout was only half of it. What do you actually touch? On the left, control
 
 **Dots won.** They take any mix, stay tiny until chosen, and are about the lightest thing you can put on a page. Color takes as many as you like; detail takes exactly one.
 
-![The finished control bar: named color dots with All colors and One color buttons, then four dots for detail](docs/story/dots.png)
+![The finished control bar three ways: every color selected, a single color, and a scattered mix of four, each with one level of detail](docs/story/dots.png)
+
+## Finale: any screen, any way up
+
+Laptop, tablet or phone, upright or sideways: the grid refits itself, the controls stack when space runs narrow, and the whole bar tucks away when you only want to look. Easy on the eyes on any device, in any orientation. (Sorta. Hopefully. Maybe.)
+
+![The home page on a laptop above a tablet and two phones, one upright and one sideways, with the control bar both open and tucked away](docs/devices.jpg)
